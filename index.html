@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Editor Pro — Layered Image Editor</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">▦</span>
+      <span class="brand-name">Editor&nbsp;Pro</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btnOpenBase" class="btn">Open Image</button>
+      <button id="btnAddLayer" class="btn" disabled>Add Layer</button>
+      <div class="divider"></div>
+      <button id="btnFit" class="btn ghost" title="Fit to screen">Fit</button>
+      <button id="btnZoomOut" class="btn ghost" title="Zoom out">−</button>
+      <span id="zoomLabel" class="zoom-label">100%</span>
+      <button id="btnZoomIn" class="btn ghost" title="Zoom in">+</button>
+      <div class="divider"></div>
+      <button id="btnExport" class="btn primary" disabled>Export PNG</button>
+    </div>
+
+    <!-- Hidden file inputs -->
+    <input type="file" id="fileBase" accept="image/*" hidden />
+    <input type="file" id="fileLayer" accept="image/*" hidden />
+  </header>
+
+  <main class="workspace">
+    <!-- Canvas area -->
+    <section class="stage" id="stage">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="canvas"></canvas>
+        <canvas id="overlay"></canvas>
+      </div>
+      <div class="empty-state" id="emptyState">
+        <div class="empty-card">
+          <div class="empty-icon">🖼️</div>
+          <h2>Start by opening an image</h2>
+          <p>Load a base image, then stack other images as layers and edit each one independently.</p>
+          <button class="btn primary" id="btnOpenBase2">Open Image</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right panel -->
+    <aside class="sidebar">
+      <!-- Layers -->
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Layers</h3>
+          <button id="btnAddLayer2" class="icon-btn" title="Add image layer" disabled>＋</button>
+        </div>
+        <ul class="layer-list" id="layerList"></ul>
+      </div>
+
+      <!-- Properties -->
+      <div class="panel grow">
+        <div class="panel-head">
+          <h3>Properties</h3>
+          <button id="btnResetLayer" class="icon-btn" title="Reset adjustments" disabled>⟲</button>
+        </div>
+
+        <div class="props" id="props">
+          <div class="no-selection" id="noSelection">Select a layer to edit its properties.</div>
+
+          <div class="props-body" id="propsBody" hidden>
+            <!-- Transform -->
+            <div class="prop-group">
+              <div class="group-title">Transform</div>
+              <div class="grid-2">
+                <label class="field">
+                  <span>Width</span>
+                  <input type="number" id="inWidth" min="1" step="1" />
+                </label>
+                <label class="field">
+                  <span>Height</span>
+                  <input type="number" id="inHeight" min="1" step="1" />
+                </label>
+              </div>
+              <label class="checkbox">
+                <input type="checkbox" id="inLockRatio" checked />
+                <span>Lock aspect ratio</span>
+              </label>
+              <label class="field range-field">
+                <span>Rotation <em id="valRotation">0°</em></span>
+                <input type="range" id="inRotation" min="-180" max="180" step="1" value="0" />
+              </label>
+              <div class="row-buttons">
+                <button class="btn ghost sm" id="btnFlipH">Flip H</button>
+                <button class="btn ghost sm" id="btnFlipV">Flip V</button>
+                <button class="btn ghost sm" id="btnCenter">Center</button>
+              </div>
+            </div>
+
+            <!-- Adjustments -->
+            <div class="prop-group">
+              <div class="group-title">Adjustments</div>
+              <label class="field range-field">
+                <span>Opacity <em id="valOpacity">100%</em></span>
+                <input type="range" id="inOpacity" min="0" max="100" step="1" value="100" />
+              </label>
+              <label class="field range-field">
+                <span>Brightness <em id="valBrightness">100%</em></span>
+                <input type="range" id="inBrightness" min="0" max="300" step="1" value="100" />
+              </label>
+              <label class="field range-field">
+                <span>Contrast <em id="valContrast">100%</em></span>
+                <input type="range" id="inContrast" min="0" max="300" step="1" value="100" />
+              </label>
+              <label class="field range-field">
+                <span>Saturation <em id="valSaturation">100%</em></span>
+                <input type="range" id="inSaturation" min="0" max="300" step="1" value="100" />
+              </label>
+              <label class="field range-field">
+                <span>Hue <em id="valHue">0°</em></span>
+                <input type="range" id="inHue" min="-180" max="180" step="1" value="0" />
+              </label>
+              <label class="field range-field">
+                <span>Blur <em id="valBlur">0px</em></span>
+                <input type="range" id="inBlur" min="0" max="50" step="0.5" value="0" />
+              </label>
+              <label class="field range-field">
+                <span>Grayscale <em id="valGrayscale">0%</em></span>
+                <input type="range" id="inGrayscale" min="0" max="100" step="1" value="0" />
+              </label>
+              <label class="field range-field">
+                <span>Sepia <em id="valSepia">0%</em></span>
+                <input type="range" id="inSepia" min="0" max="100" step="1" value="0" />
+              </label>
+              <label class="field range-field">
+                <span>Invert <em id="valInvert">0%</em></span>
+                <input type="range" id="inInvert" min="0" max="100" step="1" value="0" />
+              </label>
+            </div>
+
+            <!-- Realism & blending -->
+            <div class="prop-group">
+              <div class="group-title">Realism &amp; Blending</div>
+              <label class="field range-field">
+                <span>Edge Feather <em id="valFeather">0px</em></span>
+                <input type="range" id="inFeather" min="0" max="300" step="1" value="0" />
+              </label>
+              <label class="field range-field">
+                <span>Temperature <em id="valTemperature">0</em></span>
+                <input type="range" id="inTemperature" min="-100" max="100" step="1" value="0" />
+              </label>
+              <label class="field range-field">
+                <span>Film Grain <em id="valGrain">0%</em></span>
+                <input type="range" id="inGrain" min="0" max="100" step="1" value="0" />
+              </label>
+
+              <label class="checkbox shadow-toggle">
+                <input type="checkbox" id="inShadowOn" />
+                <span>Drop shadow</span>
+              </label>
+              <div class="shadow-controls" id="shadowControls" hidden>
+                <div class="grid-2 tint-row">
+                  <label class="field">
+                    <span>Color</span>
+                    <input type="color" id="inShadowColor" value="#000000" />
+                  </label>
+                  <label class="field range-field">
+                    <span>Opacity <em id="valShadowOpacity">50%</em></span>
+                    <input type="range" id="inShadowOpacity" min="0" max="100" step="1" value="50" />
+                  </label>
+                </div>
+                <label class="field range-field">
+                  <span>Softness <em id="valShadowBlur">20px</em></span>
+                  <input type="range" id="inShadowBlur" min="0" max="100" step="1" value="20" />
+                </label>
+                <div class="grid-2">
+                  <label class="field range-field">
+                    <span>Offset X <em id="valShadowX">12px</em></span>
+                    <input type="range" id="inShadowX" min="-150" max="150" step="1" value="12" />
+                  </label>
+                  <label class="field range-field">
+                    <span>Offset Y <em id="valShadowY">12px</em></span>
+                    <input type="range" id="inShadowY" min="-150" max="150" step="1" value="12" />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Color tint -->
+            <div class="prop-group">
+              <div class="group-title">Color Tint</div>
+              <div class="grid-2 tint-row">
+                <label class="field">
+                  <span>Color</span>
+                  <input type="color" id="inTintColor" value="#ff0000" />
+                </label>
+                <label class="field range-field">
+                  <span>Strength <em id="valTint">0%</em></span>
+                  <input type="range" id="inTint" min="0" max="100" step="1" value="0" />
+                </label>
+              </div>
+              <label class="field">
+                <span>Blend mode</span>
+                <select id="inBlend">
+                  <option value="source-over">Normal</option>
+                  <option value="multiply">Multiply</option>
+                  <option value="screen">Screen</option>
+                  <option value="overlay">Overlay</option>
+                  <option value="darken">Darken</option>
+                  <option value="lighten">Lighten</option>
+                  <option value="color-dodge">Color Dodge</option>
+                  <option value="color-burn">Color Burn</option>
+                  <option value="hard-light">Hard Light</option>
+                  <option value="soft-light">Soft Light</option>
+                  <option value="difference">Difference</option>
+                  <option value="exclusion">Exclusion</option>
+                  <option value="hue">Hue</option>
+                  <option value="saturation">Saturation</option>
+                  <option value="color">Color</option>
+                  <option value="luminosity">Luminosity</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="prop-group danger-group">
+              <button class="btn danger full" id="btnDeleteLayer">Delete Layer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="hint-bar" id="hintBar">Tip: drag a layer to move it · drag corners to resize · drag the top handle to rotate · Shift keeps ratio · Delete removes selection</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
